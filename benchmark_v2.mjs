@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   createPublicClient,
   createWalletClient,
@@ -14,7 +15,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { baseSepolia } from 'viem/chains';
 import { reactiveLasna } from './chains.mjs';
 
-const ROOT = path.resolve('e:/try/reactive-omni');
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const INT24_MAX = 8388607;
 const INT24_MIN = -8388608;
 
