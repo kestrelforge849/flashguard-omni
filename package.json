@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "compile": "node compile.mjs",
-    "test": "node --test test.mjs",
-    "deploy": "node deploy_v2.mjs",
-    "benchmark": "node benchmark_v2.mjs"
+    "compile": "node scripts/compile.mjs",
+    "test": "node --test test/flashguard.test.mjs",
+    "deploy": "node scripts/deploy_v2.mjs",
+    "benchmark": "node scripts/benchmark_v2.mjs"
   },
   "devDependencies": {
     "dotenv": "18.0.10",
