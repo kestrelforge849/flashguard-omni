@@ -1,12 +1,13 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createPublicClient, createWalletClient, formatEther, http, parseEther } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { baseSepolia } from 'viem/chains';
 import { reactiveLasna } from './chains.mjs';
 
-const ROOT = path.resolve('e:/try/reactive-omni');
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const BASE_SEPOLIA_CALLBACK_PROXY = '0x476F44b11F5C942c58f4c8E3d0300E5710743585';
 const BASE_SEPOLIA_WETH = '0x4200000000000000000000000000000000000006';
 const BASE_SEPOLIA_USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
