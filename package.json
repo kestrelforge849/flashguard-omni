@@ -1,0 +1,17 @@
+{
+  "name": "flashguard-omni",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node scripts/test.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "demo": "node scripts/run_loop.mjs"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "solc": "^0.8.39",
+    "viem": "^2.58.8"
+  }
+}

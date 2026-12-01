@@ -1,0 +1,17 @@
+{
+  "version": "v2-uniswap-v3",
+  "networkOrigin": "Base Sepolia (84532)",
+  "networkReactive": "Reactive Lasna Testnet (5318007)",
+  "deployer": "0xa8FaD977Ec836d866150D37bFdc9eaE1a58Dd3C4",
+  "uniswapV3Pool": "0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0",
+  "uniswapV3SwapRouter02": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+  "weth": "0x4200000000000000000000000000000000000006",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "poolFee": 500,
+  "reactiveAddress": "0x3502cfe95f8737ad899361b6324f79ffbe78447a",
+  "reactiveDeployTx": "0xb3dc7d30600a190fb5d4464380943f925a08338c355cc590be031ff8a1ca1146",
+  "vaultAddress": "0x6f77e581af8224e614eed01630da3995f4198cb2",
+  "vaultDeployTx": "0x03df3f443df8f02c616e020106b2142722c30ca96d50d9390296c498512e94f1",
+  "subscribeTx": "0x675d52335485b816d186abd0f39d284c41f40600536362f6fc4ccb94d7ec7707",
+  "deployedAt": "2026-12-01T19:16:48.288Z"
+}
