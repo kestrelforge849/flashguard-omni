@@ -6,138 +6,45 @@
   <title>FlashGuard Omni — Uniswap V3 Reactive Stop-Loss &amp; Trailing Stop</title>
   <style>
     :root {
-      --bg: #080c14;
-      --surface: #0f1624;
-      --surface-alt: #141e30;
-      --border: #22304a;
-      --text: #eef2f7;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #080c14; --surface: #0f1624; --surface-alt: #141e30; --border: #22304a;
+      --text: #eef2f7; --muted: #8b9bb4; --accent: #38bdf8; --green: #22c55e; --amber: #f59e0b; --purple: #a855f7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-    .nav {
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 1160px;
-      margin: 0 auto;
-    }
-    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.15rem; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; }
+    .nav { border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; max-width: 1180px; margin: 0 auto; gap: 1rem; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.15rem; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
-    .pill {
-      font-size: 0.78rem;
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-    }
-    button {
-      background: var(--accent);
-      color: #06101d;
-      border: none;
-      border-radius: 8px;
-      padding: 0.52rem 1rem;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    main { max-width: 1160px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-      gap: 0.5rem;
-    }
-    .panel-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-      margin-top: 1rem;
-    }
-    .kpi {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-    }
-    .kpi label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
-    .kpi strong { font-size: 1.25rem; font-weight: 700; color: var(--text); }
-    .kpi strong.green { color: var(--green); }
-    .kpi strong.accent { color: var(--accent); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
-    .field input {
-      width: 100%;
-      background: #0a101d;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 0.55rem 0.7rem;
-      font-size: 0.9rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .status-box {
-      margin-top: 0.85rem;
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: #0a101d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.65rem 0.8rem;
-      word-break: break-all;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    .nav-right { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .pill { font-size: 0.76rem; padding: 0.28rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); white-space: nowrap; }
+    button { background: var(--accent); color: #06101d; border: none; border-radius: 8px; padding: 0.5rem 0.95rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    button.secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 0.25rem 0.55rem; font-size: 0.74rem; }
+    main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; gap: 0.5rem; flex-wrap: wrap; }
+    .panel-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 1rem; }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; }
+    .kpi label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 0.2rem; }
+    .kpi strong { font-size: 1.18rem; font-weight: 700; display: block; white-space: nowrap; }
+    .kpi small { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 0.15rem; }
+    .green { color: var(--green); } .accent { color: var(--accent); } .purple { color: var(--purple); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .field input { width: 100%; background: #0a101d; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 0.5rem 0.65rem; font-size: 0.88rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .preview-box { margin-top: 0.75rem; font-size: 0.8rem; color: var(--accent); background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 0.55rem 0.75rem; }
+    .status-box { margin-top: 0.7rem; font-size: 0.8rem; color: var(--muted); background: #0a101d; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; word-break: break-all; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
-    .tag {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; }
+    .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.73rem; font-weight: 600; }
     .tag.done { background: rgba(34, 197, 94, 0.14); color: var(--green); }
     .tag.active { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .chart-wrap { width: 100%; overflow-x: auto; }
+    a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -145,6 +52,7 @@
     <div class="brand"><span class="dot"></span> FlashGuard Omni</div>
     <div class="nav-right">
       <span class="pill">Base Sepolia (84532) ↔ Reactive Lasna (5318007)</span>
+      <span class="pill mono" id="wallet-bal" style="display:none"></span>
       <button id="btn-connect" onclick="connectWallet()">Connect Wallet</button>
     </div>
   </nav>
@@ -156,34 +64,40 @@
           <span class="panel-title">Live Uniswap V3 Market &amp; Reactive Engine</span>
           <button class="secondary" onclick="loadOnChainData()">Sync RPC</button>
         </div>
-        <p style="color: var(--muted); font-size: 0.92rem;">
+        <p style="color: var(--muted); font-size: 0.9rem;">
           Keeperless Stop-Loss, Take-Profit, and Dynamic On-Chain Trailing Stop-Loss subscribing directly to Base Sepolia's real
           <strong>Uniswap V3 WETH/USDC 0.05%</strong> pool and executing atomic <code>SwapRouter02</code> swaps via Reactive Omni callbacks.
         </p>
         <div class="kpi-grid">
           <div class="kpi">
-            <label>Live Pool Tick</label>
-            <strong class="accent" id="kpi-tick">Loading...</strong>
+            <label>Live Pool Rate</label>
+            <strong class="accent" id="kpi-price">Loading...</strong>
+            <small class="mono" id="kpi-tick">tick —</small>
           </div>
           <div class="kpi">
             <label>Best Loop Latency</label>
             <strong class="green">1,262 ms</strong>
+            <small>6 Base Sepolia blocks</small>
           </div>
           <div class="kpi">
             <label>Median (P50)</label>
-            <strong>1,941 ms (8 blk)</strong>
+            <strong>1,941 ms</strong>
+            <small>8 blocks (5 live runs)</small>
           </div>
           <div class="kpi">
             <label>Lasna Swaps Seen</label>
             <strong id="kpi-swaps">—</strong>
+            <small>Live Reactive Lasna RPC</small>
           </div>
           <div class="kpi">
             <label>Trailing Ratchets</label>
             <strong class="green" id="kpi-ratchets">—</strong>
+            <small>On-chain stop tightenings</small>
           </div>
           <div class="kpi">
             <label>Callbacks Sent</label>
-            <strong id="kpi-callbacks">—</strong>
+            <strong class="purple" id="kpi-callbacks">—</strong>
+            <small>SYSTEM.requestCallbackV_1_0</small>
           </div>
         </div>
       </section>
@@ -196,25 +110,26 @@
         <div class="form-grid">
           <div class="field">
             <label>Deposit Amount (ETH)</label>
-            <input id="in-eth" value="0.0002" />
+            <input id="in-eth" value="0.0002" oninput="updatePreview()" />
           </div>
           <div class="field">
             <label>Stop-Loss Offset (+ticks)</label>
-            <input id="in-sl" value="25" />
+            <input id="in-sl" value="25" oninput="updatePreview()" />
           </div>
           <div class="field">
             <label>Trailing Delta (ticks, 0=off)</label>
-            <input id="in-trail" value="15" />
+            <input id="in-trail" value="15" oninput="updatePreview()" />
           </div>
           <div class="field">
-            <label>Deadline (minutes, timestamp)</label>
-            <input id="in-ttl" value="60" />
+            <label>Order Expiry (minutes from now)</label>
+            <input id="in-ttl" value="60" oninput="updatePreview()" />
           </div>
         </div>
-        <div style="margin-top: 0.9rem; display: flex; gap: 0.6rem;">
+        <div class="preview-box mono" id="order-preview">Trigger preview: waiting for live Uniswap V3 slot0()...</div>
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem;">
           <button style="flex:1" onclick="submitOrder()">Create Protected Order</button>
         </div>
-        <div class="status-box" id="tx-status">Connect MetaMask on Base Sepolia (Chain ID 84532) to submit a live order to FlashGuardVaultV2.</div>
+        <div class="status-box" id="tx-status">Click Connect Wallet to auto-switch to Base Sepolia (84532) and create or cancel live orders.</div>
       </section>
     </div>
 
@@ -234,11 +149,12 @@
               <th>Real UniV3 Output</th>
               <th>Trigger Tick</th>
               <th>Block Δ</th>
-              <th>Latency</th>
+              <th>On-Chain Δt</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="orders-tbody">
-            <tr><td colspan="8" style="color:var(--muted)">Querying Base Sepolia RPC...</td></tr>
+            <tr><td colspan="9" style="color:var(--muted)">Querying Base Sepolia RPC...</td></tr>
           </tbody>
         </table>
       </div>
@@ -247,22 +163,15 @@
     <section class="panel">
       <div class="panel-header">
         <span class="panel-title">5-Run Real Uniswap V3 Latency Benchmark</span>
-        <a target="_blank" href="https://github.com/kestrelforge849/flashguard-omni/blob/main/benchmark_v2.json">Raw JSON Proof ↗</a>
+        <a target="_blank" href="https://github.com/kestrelforge849/flashguard-omni/blob/main/deployments/live-proof.json">Raw JSON Proof ↗</a>
       </div>
-      <div class="chart-wrap">
-        <svg id="latency-svg" viewBox="0 0 960 220" style="width:100%; max-height:220px;"></svg>
+      <div style="width:100%; overflow-x:auto;">
+        <svg id="latency-svg" viewBox="0 0 980 215" style="width:100%; max-height:215px;"></svg>
       </div>
-      <div style="overflow-x:auto; margin-top: 1rem;">
+      <div style="overflow-x:auto; margin-top: 0.9rem;">
         <table>
           <thead>
-            <tr>
-              <th>Scenario</th>
-              <th>Origin UniV3 Swap</th>
-              <th>Callback Execution</th>
-              <th>Block Δ</th>
-              <th>Wall-Clock</th>
-              <th>Real Fill</th>
-            </tr>
+            <tr><th>Scenario</th><th>Origin UniV3 Swap</th><th>Callback Execution</th><th>Block Δ</th><th>Wall-Clock</th><th>Real Fill</th></tr>
           </thead>
           <tbody id="bench-tbody"></tbody>
         </table>
@@ -270,27 +179,13 @@
     </section>
 
     <section class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Verified Contracts</span>
-      </div>
+      <div class="panel-header"><span class="panel-title">Verified Contracts</span></div>
       <table>
         <thead><tr><th>Contract</th><th>Network</th><th>Address</th></tr></thead>
         <tbody>
-          <tr>
-            <td>Uniswap V3 WETH/USDC 0.05% Pool</td>
-            <td>Base Sepolia</td>
-            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0">0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0</a></td>
-          </tr>
-          <tr>
-            <td>FlashGuardVaultV2</td>
-            <td>Base Sepolia</td>
-            <td class="mono"><a target="_blank" href="https://base-sepolia.blockscout.com/address/0x6f77e581af8224e614eed01630da3995f4198cb2">0x6f77e581af8224e614eed01630da3995f4198cb2</a></td>
-          </tr>
-          <tr>
-            <td>FlashGuardReactiveV2</td>
-            <td>Reactive Lasna</td>
-            <td class="mono"><a target="_blank" href="https://lasna.reactscan.net/address/0x3502cfe95f8737ad899361b6324f79ffbe78447a">0x3502cfe95f8737ad899361b6324f79ffbe78447a</a></td>
-          </tr>
+          <tr><td>Uniswap V3 WETH/USDC 0.05% Pool</td><td>Base Sepolia</td><td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0">0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0</a></td></tr>
+          <tr><td>FlashGuardVaultV2 (Verified v0.8.39)</td><td>Base Sepolia</td><td class="mono"><a target="_blank" href="https://base-sepolia.blockscout.com/address/0x6f77e581af8224e614eed01630da3995f4198cb2">0x6f77e581af8224e614eed01630da3995f4198cb2</a></td></tr>
+          <tr><td>FlashGuardReactiveV2</td><td>Reactive Lasna</td><td class="mono"><a target="_blank" href="https://lasna.reactscan.net/address/0x3502cfe95f8737ad899361b6324f79ffbe78447a">0x3502cfe95f8737ad899361b6324f79ffbe78447a</a></td></tr>
         </tbody>
       </table>
     </section>
@@ -318,7 +213,8 @@
       ]},
       { name: 'createOrderETH', type: 'function', stateMutability: 'payable', inputs: [
         { type: 'int24' }, { type: 'int24' }, { type: 'int24' }, { type: 'uint256' }, { type: 'uint256' }
-      ], outputs: [{ type: 'uint256' }] }
+      ], outputs: [{ type: 'uint256' }] },
+      { name: 'cancelOrder', type: 'function', stateMutability: 'nonpayable', inputs: [{ type: 'uint256' }], outputs: [] }
     ];
     const REACTIVE_ABI = [
       { name: 'swapsObserved', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
@@ -326,8 +222,15 @@
       { name: 'callbacksRequested', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
     ];
 
-    let currentTick = 175000;
+    let currentTick = 195000;
+    let currentUsdcPerWeth = 0;
     let userAccount = null;
+
+    function tickToUsdcPerWeth(tick) {
+      // token0 = USDC (6 dec), token1 = WETH (18 dec) => raw price = 1.0001^tick = weth_wei / usdc_raw
+      // USDC per 1 WETH = 10^12 / (1.0001^tick)
+      return 1e12 / Math.pow(1.0001, tick);
+    }
 
     const BENCH = [
       { name: 'Run 1: Stop-Loss', origin: '0x518991e12a5df0eda674a5b0c7a11798ef1fc6a9a2d7a66e16af4cad75da20e8', cb: '0x1f9f66b7d04f9d81892b2b8309d98ee4af9c403fcea3ba9f7330e11182e45261', blk: 26, ms: 5561, fill: '0.0002 WETH → 8.2068 USDC', color: '#38bdf8' },
@@ -339,15 +242,15 @@
 
     const short = (h) => h.slice(0, 10) + '…' + h.slice(-6);
 
-    // Render SVG Latency Chart
+    // Clean SVG chart: track ends at x=790, label always sits cleanly outside at x=805 (zero border overlap!)
     document.getElementById('latency-svg').innerHTML = BENCH.map((b, i) => {
-      const y = 14 + i * 40;
-      const w = Math.max(40, (b.ms / 5800) * 610);
+      const y = 12 + i * 40;
+      const w = Math.max(24, Math.round((b.ms / 5800) * 604));
       return `
         <text x="0" y="${y + 19}" fill="#e2e8f0" font-size="13" font-family="sans-serif">${b.name}</text>
-        <rect x="175" y="${y}" width="620" height="28" rx="6" fill="#0a101d" stroke="#22304a"/>
-        <rect x="177" y="${y + 2}" width="${w}" height="24" rx="5" fill="${b.color}"/>
-        <text x="${185 + w}" y="${y + 19}" fill="#eef2f7" font-size="12" font-family="monospace">${b.ms} ms (${b.blk} blk)</text>
+        <rect x="175" y="${y}" width="615" height="28" rx="6" fill="#0a101d" stroke="#22304a"/>
+        <rect x="178" y="${y + 3}" width="${w}" height="22" rx="4" fill="${b.color}"/>
+        <text x="804" y="${y + 19}" fill="#eef2f7" font-size="13" font-family="monospace">${b.ms} ms (${b.blk} blk)</text>
       `;
     }).join('');
 
@@ -362,6 +265,16 @@
       </tr>
     `).join('');
 
+    window.updatePreview = function () {
+      const slOffset = parseInt(document.getElementById('in-sl').value, 10) || 0;
+      const trail = parseInt(document.getElementById('in-trail').value, 10) || 0;
+      const triggerTick = currentTick + slOffset;
+      const trigPrice = tickToUsdcPerWeth(triggerTick);
+      const pctDrop = currentUsdcPerWeth > 0 ? (((currentUsdcPerWeth - trigPrice) / currentUsdcPerWeth) * 100).toFixed(2) : '0.00';
+      document.getElementById('order-preview').textContent =
+        `Trigger Tick: ${triggerTick} (≈ $${trigPrice.toFixed(2)} / WETH, -${pctDrop}%) | Trailing Delta: ${trail > 0 ? trail + ' ticks (auto-ratchet ON)' : 'OFF'}`;
+    };
+
     window.loadOnChainData = async function () {
       try {
         const [s0, nextId, swaps, ratchets, cbs] = await Promise.all([
@@ -372,10 +285,13 @@
           lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'callbacksRequested' }),
         ]);
         currentTick = Number(s0[1]);
-        document.getElementById('kpi-tick').textContent = currentTick.toString();
+        currentUsdcPerWeth = tickToUsdcPerWeth(currentTick);
+        document.getElementById('kpi-price').textContent = `$${currentUsdcPerWeth.toFixed(2)}`;
+        document.getElementById('kpi-tick').textContent = `USDC/WETH · tick ${currentTick}`;
         document.getElementById('kpi-swaps').textContent = swaps.toString();
         document.getElementById('kpi-ratchets').textContent = ratchets.toString();
         document.getElementById('kpi-callbacks').textContent = cbs.toString();
+        updatePreview();
 
         const total = Number(nextId) - 1;
         document.getElementById('order-count').textContent = `${total} total orders on-chain`;
@@ -388,7 +304,10 @@
           const status = o[10] ? '<span class="tag done">Executed</span>' : (o[9] ? '<span class="tag active">Active</span>' : '<span class="tag">Cancelled</span>');
           const blkDelta = o[10] ? Number(o[14] - o[13]) : '—';
           const lat = o[10] ? `${o[15]}s` : '—';
-          rows.push(`<tr><td>#${id}</td><td>${status}</td><td>${isWethIn ? 'WETH → USDC' : 'USDC → WETH'}</td><td class="mono">${amtIn}</td><td class="mono">${amtOut}</td><td class="mono">${o[10] ? o[12] : o[5]}</td><td>${blkDelta}</td><td>${lat}</td></tr>`);
+          const trigTick = o[10] ? Number(o[12]) : Number(o[5]);
+          const canCancel = o[9] && userAccount && o[0].toLowerCase() === userAccount.toLowerCase();
+          const actionBtn = canCancel ? `<button class="danger" onclick="cancelOrder(${id})">Cancel</button>` : '—';
+          rows.push(`<tr><td>#${id}</td><td>${status}</td><td>${isWethIn ? 'WETH → USDC' : 'USDC → WETH'}</td><td class="mono">${amtIn}</td><td class="mono">${amtOut}</td><td class="mono">${trigTick}</td><td>${blkDelta}</td><td>${lat}</td><td>${actionBtn}</td></tr>`);
         }
         document.getElementById('orders-tbody').innerHTML = rows.join('');
       } catch (e) {
@@ -397,22 +316,35 @@
     };
 
     window.connectWallet = async function () {
+      const box = document.getElementById('tx-status');
       if (!window.ethereum) {
-        document.getElementById('tx-status').textContent = 'No EIP-1193 wallet detected. Install MetaMask or Rabby to submit live orders.';
+        box.textContent = 'No EIP-1193 wallet detected. Install MetaMask or Rabby to submit live orders.';
         return;
       }
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       userAccount = accounts[0];
+      try {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x14a34' }] });
+      } catch (err) {
+        if (err.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{ chainId: '0x14a34', chainName: 'Base Sepolia', nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 }, rpcUrls: ['https://sepolia.base.org'], blockExplorerUrls: ['https://sepolia.basescan.org'] }],
+          });
+        }
+      }
+      const bal = await bp.getBalance({ address: userAccount });
+      const balEl = document.getElementById('wallet-bal');
+      balEl.style.display = 'inline-block';
+      balEl.textContent = `${Number(formatUnits(bal, 18)).toFixed(4)} ETH`;
       document.getElementById('btn-connect').textContent = short(userAccount);
-      document.getElementById('tx-status').textContent = `Connected ${userAccount}. Ensure network is Base Sepolia (84532).`;
+      box.textContent = `Connected ${userAccount} on Base Sepolia (84532).`;
+      loadOnChainData();
     };
 
     window.submitOrder = async function () {
       const box = document.getElementById('tx-status');
-      if (!window.ethereum || !userAccount) {
-        box.textContent = 'Please click Connect Wallet first.';
-        return;
-      }
+      if (!window.ethereum || !userAccount) { box.textContent = 'Please click Connect Wallet first.'; return; }
       try {
         const ethVal = parseEther(document.getElementById('in-eth').value.trim());
         const slOffset = parseInt(document.getElementById('in-sl').value, 10) || 25;
@@ -420,8 +352,7 @@
         const ttlMin = parseInt(document.getElementById('in-ttl').value, 10) || 60;
         const deadline = BigInt(Math.floor(Date.now() / 1000) + ttlMin * 60);
         const data = encodeFunctionData({
-          abi: VAULT_ABI,
-          functionName: 'createOrderETH',
+          abi: VAULT_ABI, functionName: 'createOrderETH',
           args: [currentTick + slOffset, -8388608, trail, 0n, deadline],
         });
         box.textContent = 'Confirm transaction in your wallet...';
@@ -432,6 +363,18 @@
         box.innerHTML = `Order submitted! <a target="_blank" href="https://sepolia.basescan.org/tx/${txHash}">${txHash}</a>`;
       } catch (e) {
         box.textContent = 'Transaction cancelled or failed: ' + (e.shortMessage || e.message);
+      }
+    };
+
+    window.cancelOrder = async function (id) {
+      const box = document.getElementById('tx-status');
+      if (!window.ethereum || !userAccount) return;
+      try {
+        const data = encodeFunctionData({ abi: VAULT_ABI, functionName: 'cancelOrder', args: [BigInt(id)] });
+        const txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: userAccount, to: VAULT, data }] });
+        box.innerHTML = `Cancel tx sent for Order #${id}: <a target="_blank" href="https://sepolia.basescan.org/tx/${txHash}">${txHash}</a>`;
+      } catch (e) {
+        box.textContent = 'Cancel failed: ' + (e.shortMessage || e.message);
       }
     };
 
