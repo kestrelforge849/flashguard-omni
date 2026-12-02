@@ -19,6 +19,9 @@
     button { background: var(--accent); color: #06101d; border: none; border-radius: 8px; padding: 0.5rem 0.95rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
     button.secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 0.25rem 0.55rem; font-size: 0.74rem; }
+    .tabs { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; }
+    .tab-btn { flex: 1; background: #0a101d; color: var(--muted); border: 1px solid var(--border); padding: 0.42rem 0.6rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
     main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
     .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
@@ -105,15 +108,19 @@
       <section class="panel" style="margin-bottom:0">
         <div class="panel-header">
           <span class="panel-title">Create Protected Order (Base Sepolia)</span>
-          <span class="pill mono">ETH → WETH → USDC</span>
+          <span class="pill mono" id="pair-pill">ETH → WETH → USDC</span>
+        </div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab-eth" onclick="setOrderMode('eth')">Sell ETH → USDC (Stop-Loss)</button>
+          <button type="button" class="tab-btn" id="tab-usdc" onclick="setOrderMode('usdc')">Buy WETH w/ USDC (Dip / TP)</button>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>Deposit Amount (ETH)</label>
+            <label id="lbl-amt">Deposit Amount (ETH)</label>
             <input id="in-eth" value="0.0002" oninput="updatePreview()" />
           </div>
           <div class="field">
-            <label>Stop-Loss Offset (+ticks)</label>
+            <label id="lbl-offset">Stop-Loss Offset (+ticks)</label>
             <input id="in-sl" value="25" oninput="updatePreview()" />
           </div>
           <div class="field">
@@ -127,7 +134,7 @@
         </div>
         <div class="preview-box mono" id="order-preview">Trigger preview: waiting for live Uniswap V3 slot0()...</div>
         <div style="margin-top: 0.75rem; display: flex; gap: 0.6rem;">
-          <button style="flex:1" onclick="submitOrder()">Create Protected Order</button>
+          <button style="flex:1" id="btn-submit" onclick="submitOrder()">Create Protected Order (ETH → USDC)</button>
         </div>
         <div class="status-box" id="tx-status">Click Connect Wallet to auto-switch to Base Sepolia (84532) and create or cancel live orders.</div>
       </section>
@@ -192,18 +199,20 @@
   </main>
 
   <script type="module">
-    import { createPublicClient, http, formatUnits, parseEther, encodeFunctionData } from 'https://esm.sh/viem@2.21.0';
+    import { createPublicClient, http, formatUnits, parseEther, parseUnits, encodeFunctionData } from 'https://esm.sh/viem@2.21.0';
     import { baseSepolia } from 'https://esm.sh/viem@2.21.0/chains';
 
     const VAULT = '0x6f77e581af8224e614eed01630da3995f4198cb2';
     const REACTIVE = '0x3502cfe95f8737ad899361b6324f79ffbe78447a';
     const POOL = '0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0';
     const WETH = '0x4200000000000000000000000000000000000006';
+    const USDC = '0x036CbD53842c5426634e7929541eC2318f3dCF7e';
 
     const bp = createPublicClient({ chain: baseSepolia, transport: http('https://sepolia.base.org') });
     const lp = createPublicClient({ transport: http('https://lasna-rpc.rnk.dev/') });
 
     const POOL_ABI = [{ name: 'slot0', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint160' }, { type: 'int24' }, { type: 'uint16' }, { type: 'uint16' }, { type: 'uint16' }, { type: 'uint8' }, { type: 'bool' }] }];
+    const ERC20_ABI = [{ name: 'approve', type: 'function', stateMutability: 'nonpayable', inputs: [{ type: 'address' }, { type: 'uint256' }], outputs: [{ type: 'bool' }] }];
     const VAULT_ABI = [
       { name: 'nextOrderId', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
       { name: 'orders', type: 'function', stateMutability: 'view', inputs: [{ type: 'uint256' }], outputs: [
@@ -213,6 +222,9 @@
       ]},
       { name: 'createOrderETH', type: 'function', stateMutability: 'payable', inputs: [
         { type: 'int24' }, { type: 'int24' }, { type: 'int24' }, { type: 'uint256' }, { type: 'uint256' }
+      ], outputs: [{ type: 'uint256' }] },
+      { name: 'createOrderToken', type: 'function', stateMutability: 'nonpayable', inputs: [
+        { type: 'address' }, { type: 'uint256' }, { type: 'int24' }, { type: 'int24' }, { type: 'int24' }, { type: 'uint256' }, { type: 'uint256' }
       ], outputs: [{ type: 'uint256' }] },
       { name: 'cancelOrder', type: 'function', stateMutability: 'nonpayable', inputs: [{ type: 'uint256' }], outputs: [] }
     ];
@@ -225,6 +237,27 @@
     let currentTick = 195000;
     let currentUsdcPerWeth = 0;
     let userAccount = null;
+    let orderMode = 'eth';
+
+    window.setOrderMode = function (mode) {
+      orderMode = mode;
+      document.getElementById('tab-eth').classList.toggle('active', mode === 'eth');
+      document.getElementById('tab-usdc').classList.toggle('active', mode === 'usdc');
+      if (mode === 'eth') {
+        document.getElementById('pair-pill').textContent = 'ETH → WETH → USDC';
+        document.getElementById('lbl-amt').textContent = 'Deposit Amount (ETH)';
+        document.getElementById('in-eth').value = '0.0002';
+        document.getElementById('lbl-offset').textContent = 'Stop-Loss Offset (+ticks)';
+        document.getElementById('btn-submit').textContent = 'Create Protected Order (ETH → USDC)';
+      } else {
+        document.getElementById('pair-pill').textContent = 'USDC → WETH';
+        document.getElementById('lbl-amt').textContent = 'Deposit Amount (USDC)';
+        document.getElementById('in-eth').value = '5.0';
+        document.getElementById('lbl-offset').textContent = 'Buy Trigger Offset (-ticks)';
+        document.getElementById('btn-submit').textContent = 'Approve & Create Order (USDC → WETH)';
+      }
+      updatePreview();
+    };
 
     function tickToUsdcPerWeth(tick) {
       // token0 = USDC (6 dec), token1 = WETH (18 dec) => raw price = 1.0001^tick = weth_wei / usdc_raw
@@ -266,13 +299,14 @@
     `).join('');
 
     window.updatePreview = function () {
-      const slOffset = parseInt(document.getElementById('in-sl').value, 10) || 0;
+      const offset = parseInt(document.getElementById('in-sl').value, 10) || 0;
       const trail = parseInt(document.getElementById('in-trail').value, 10) || 0;
-      const triggerTick = currentTick + slOffset;
+      const triggerTick = orderMode === 'eth' ? currentTick + offset : currentTick - offset;
       const trigPrice = tickToUsdcPerWeth(triggerTick);
-      const pctDrop = currentUsdcPerWeth > 0 ? (((currentUsdcPerWeth - trigPrice) / currentUsdcPerWeth) * 100).toFixed(2) : '0.00';
+      const pct = currentUsdcPerWeth > 0 ? (((trigPrice - currentUsdcPerWeth) / currentUsdcPerWeth) * 100).toFixed(2) : '0.00';
+      const sign = Number(pct) >= 0 ? '+' : '';
       document.getElementById('order-preview').textContent =
-        `Trigger Tick: ${triggerTick} (≈ $${trigPrice.toFixed(2)} / WETH, -${pctDrop}%) | Trailing Delta: ${trail > 0 ? trail + ' ticks (auto-ratchet ON)' : 'OFF'}`;
+        `Trigger Tick: ${triggerTick} (≈ $${trigPrice.toFixed(2)} / WETH, ${sign}${pct}%) | Trailing: ${trail > 0 ? trail + ' ticks (ON)' : 'OFF'}`;
     };
 
     window.loadOnChainData = async function () {
@@ -346,21 +380,36 @@
       const box = document.getElementById('tx-status');
       if (!window.ethereum || !userAccount) { box.textContent = 'Please click Connect Wallet first.'; return; }
       try {
-        const ethVal = parseEther(document.getElementById('in-eth').value.trim());
-        const slOffset = parseInt(document.getElementById('in-sl').value, 10) || 25;
+        const offset = parseInt(document.getElementById('in-sl').value, 10) || 25;
         const trail = parseInt(document.getElementById('in-trail').value, 10) || 0;
         const ttlMin = parseInt(document.getElementById('in-ttl').value, 10) || 60;
         const deadline = BigInt(Math.floor(Date.now() / 1000) + ttlMin * 60);
-        const data = encodeFunctionData({
-          abi: VAULT_ABI, functionName: 'createOrderETH',
-          args: [currentTick + slOffset, -8388608, trail, 0n, deadline],
-        });
-        box.textContent = 'Confirm transaction in your wallet...';
-        const txHash = await window.ethereum.request({
-          method: 'eth_sendTransaction',
-          params: [{ from: userAccount, to: VAULT, value: '0x' + ethVal.toString(16), data }],
-        });
-        box.innerHTML = `Order submitted! <a target="_blank" href="https://sepolia.basescan.org/tx/${txHash}">${txHash}</a>`;
+
+        if (orderMode === 'eth') {
+          const ethVal = parseEther(document.getElementById('in-eth').value.trim());
+          const data = encodeFunctionData({
+            abi: VAULT_ABI, functionName: 'createOrderETH',
+            args: [currentTick + offset, -8388608, trail, 0n, deadline],
+          });
+          box.textContent = 'Confirm ETH order transaction in your wallet...';
+          const txHash = await window.ethereum.request({
+            method: 'eth_sendTransaction',
+            params: [{ from: userAccount, to: VAULT, value: '0x' + ethVal.toString(16), data }],
+          });
+          box.innerHTML = `ETH → USDC order submitted! <a target="_blank" href="https://sepolia.basescan.org/tx/${txHash}">${txHash}</a>`;
+        } else {
+          const usdcVal = parseUnits(document.getElementById('in-eth').value.trim(), 6);
+          const approveData = encodeFunctionData({ abi: ERC20_ABI, functionName: 'approve', args: [VAULT, usdcVal] });
+          box.textContent = 'Step 1/2: Approve USDC spending in your wallet...';
+          await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: userAccount, to: USDC, data: approveData }] });
+          const orderData = encodeFunctionData({
+            abi: VAULT_ABI, functionName: 'createOrderToken',
+            args: [USDC, usdcVal, 8388607, currentTick - offset, trail, 0n, deadline],
+          });
+          box.textContent = 'Step 2/2: Confirm USDC → WETH order in your wallet...';
+          const txHash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [{ from: userAccount, to: VAULT, data: orderData }] });
+          box.innerHTML = `USDC → WETH order submitted! <a target="_blank" href="https://sepolia.basescan.org/tx/${txHash}">${txHash}</a>`;
+        }
       } catch (e) {
         box.textContent = 'Transaction cancelled or failed: ' + (e.shortMessage || e.message);
       }
